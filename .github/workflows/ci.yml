@@ -1,0 +1,25 @@
+name: CI Continuous Test
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install flake8  # 这里也可以注释掉，让lint失败，我故意不写在requirements里，测试依赖错误
+      - name: Lint code
+        run: |
+          flake8 app.py test_app.py --max-line-length=120
+      - name: Run application
+        run: |
+          python app.py
+      - name: Run unit tests
+        run: |
+          pytest test_app.py -v
